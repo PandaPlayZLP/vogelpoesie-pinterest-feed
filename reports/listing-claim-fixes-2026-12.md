@@ -6,7 +6,7 @@
 
 The brief for this list was written against the feed as it stood on 2026-11-25. On 2026-12-08 the daily regeneration (commit `f293da4`, nearly every row changed) pulled a rewritten set of live descriptions into `feed.tsv`. Every wording in this file was taken from `feed.tsv` on `origin/main` (commit `0db7158`, 2026-12-09), and it no longer matches the brief in two places:
 
-- **The three hoodies no longer open with `100% Bio-Baumwolle` and no longer list 85% / 15%.** Opening and spec list now both say `100 % Baumwolle (aus kontrolliert biologischem Anbau)`, with `350 g/m²` and `Stanley/Stella Cruiser 2.0`. The 85% / 15% and `320 g/m²` text exists only in older feed commits. The two texts disagree about what the garment is made of, and the feed cannot say which one is true. That needs one check by Tino (section 1).
+- **The hoodies (all four, including 4456776688) no longer open with `100% Bio-Baumwolle` and no longer list 85% / 15%.** Opening and spec list now both say `100 % Baumwolle (aus kontrolliert biologischem Anbau)`, with `350 g/m²` and `Stanley/Stella Cruiser 2.0`. The 85% / 15% and `320 g/m²` text exists only in older feed commits. The two texts disagree about what the garment is made of, and the feed cannot say which one is true. That needs one check by Tino (section 1).
 - **The mug descriptions now quote the verse in their first line** (right after the first sentence), where the 2026-11-25 problem list said they were silent about it. They still do not say that the verse is *printed on the mug*. The photos confirm that it is (section 2).
 
 | Claim from the problem list | Status on 2026-12-10 | Action |
@@ -20,18 +20,20 @@ The brief for this list was written against the feed as it stood on 2026-11-25. 
 
 ## Method and limits
 
-- **Etsy image API not tested.** `GET /v3/application/listings/{id}/images` could not be tried with the read-only key. There are no `ETSY_*` variables on this machine, and the key exists only as a GitHub Actions secret (`gh secret list` shows `ETSY_API_KEY`, dated 2026-10-28, and no `ETSY_SHARED_SECRET`), which cannot be read back. `scripts/etsy_auth.py` would exit at the missing variables before any request.
+- **Feed text has its line breaks removed.** `clean_text` in `scripts/pinterest_feed.py` collapses all whitespace (including line breaks and bullets) into single spaces. The `Old text` blocks below are therefore the feed's one-line version. On Etsy the same text is probably split over several lines, so search for the first words and replace the whole first sentence or paragraph, instead of searching for the joined string.
+- **Etsy image API not called from here.** `GET /v3/application/listings/{id}/images` could not be tried with the read-only key. There are no `ETSY_*` variables on this machine, and the key exists only as a GitHub Actions secret that cannot be read back (`gh secret list` shows one secret, `ETSY_API_KEY`, dated 2026-10-28; `etsy_auth.py` also accepts `keystring:shared_secret` inside that one value). The answer to "does the key reach image data" is still yes: the daily build (`scripts/pinterest_feed.py`) calls `GET /listings/batch` with `includes=Images` using the same key and writes the image URLs into `feed.tsv`. That is a different endpoint from `/listings/{id}/images`, which was not tried.
 - **Photos instead.** `feed.tsv` already carries the public `image_link` / `additional_image_link` URLs of every listing (they come from the same Etsy images). The first image of each of the nine mugs was opened and read. The verse is visible on the mug in all nine.
 - **Hoodie photos** (first two images of 4456765739 and 4456776688) were read for the motif style only.
 - No live Etsy pages were read. "Live" in this file means "as of the 2026-12-09 feed".
 
-## 1. Three hoodies: Eisvogel Aquarell, Rotkehlchen, Kranich
+## 1. Four hoodies: Eisvogel Aquarell, Rotkehlchen, Kranich, and Eisvogel Linolschnitt (instead of draft 3's description line)
 
 **Tino: one check first.** Open the Shirtigo product page (or the garment label of a sample) for **Stanley/Stella Cruiser 2.0** and read the composition.
 
 - If it is **100 % organic cotton**: the live text is already correct. Paste nothing. Also remove `320 g/m²` / `Innenfleece` anywhere else it survives.
 - If it is **85 % organic cotton / 15 % recycled polyester**: paste block B below for each hoodie. The wording of `85 % Bio-Baumwolle, 15 % recyceltes Polyester` is the wording of the earlier feed (commit `2a596bd`, 2026-12-08, the last feed before the rewrite, spec line `Material: 85% Bio-Baumwolle, 15% recyceltes Polyester`), spaced like the current text.
 - **Weight and fleece:** the old text said `320 g/m², schwer und warm, weiches Innenfleece`, the current text says `350 g/m²` and names the textile `Stanley/Stella Cruiser 2.0`. Both cannot be true. The blocks below leave the `Gewicht` line alone; set it from the same Shirtigo page.
+- The fourth block, Eisvogel Linolschnitt 4456776688, is in draft 3 of the SEO drafts as well. Use the block here **instead of** draft 3's description line, which must not be pasted (see the warning at the top). Its motif style needs the separate decision in section 4.
 - The brief asked for the corrected opening "from the spec-list figures". The spec-list figures are 100 % today and were 85/15 before 2026-12-08, which is why block B is conditional and nothing here is invented.
 
 ### Eisvogel Hoodie Aquarell Bio-Baumwolle · [4456765739](https://www.etsy.com/listing/4456765739)
@@ -99,6 +101,32 @@ Old text:
 New text:
 
 > Hoodie mit einem Kranich im Linolschnitt-Stil, 85 % Bio-Baumwolle, 15 % recyceltes Polyester, in Deutschland bedruckt.
+
+Field: description, spec line `Material`.
+
+Old text:
+
+> Material: 100 % Baumwolle (aus kontrolliert biologischem Anbau)
+
+New text:
+
+> Material: 85 % Bio-Baumwolle, 15 % recyceltes Polyester
+
+Earlier feed text, for reference (commit `2a596bd`): opening `100% Bio-Baumwolle`, spec `85% Bio-Baumwolle, 15% recyceltes Polyester`.
+
+### Eisvogel Hoodie Linolschnitt Bio-Baumwolle · [4456776688](https://www.etsy.com/listing/4456776688)
+
+**Block A (live text today, correct only if Cruiser 2.0 is 100 % organic cotton): paste nothing.**
+
+**Block B (only if Cruiser 2.0 is 85 % / 15 %). Field: description, first sentence.**
+
+Old text:
+
+> Hoodie mit einem Eisvogel im Linolschnitt-Stil, 100 % Baumwolle (aus kontrolliert biologischem Anbau), in Deutschland bedruckt.
+
+New text:
+
+> Hoodie mit einem Eisvogel im Linolschnitt-Stil, 85 % Bio-Baumwolle, 15 % recyceltes Polyester, in Deutschland bedruckt.
 
 Field: description, spec line `Material`.
 
@@ -260,6 +288,6 @@ Without this, two hoodies would carry the same style word in the title while loo
 
 ## 5. Smaller findings, no paste text
 
-- **Stieglitz bag 4456775774** is active in `data/listing_stats.csv` (63 views on 2026-12-09), now titled `Stieglitz Stoffbeutel Aquarell, Distelfink Tragetasche Geschenk, Goldfinch Tote Bag`, but has **no row in `feed.tsv`**, so its description and spec list could not be compared. The feed builder logs skipped listings (`no rule` / `no image`) in the build run, which is where the reason would show. Changing code is out of scope.
+- **Stieglitz bag 4456775774** is active in `data/listing_stats.csv` (63 views on 2026-12-09), now titled `Stieglitz Stoffbeutel Aquarell, Distelfink Tragetasche Geschenk, Goldfinch Tote Bag`, but has **no row in `feed.tsv`**, so its description and spec list could not be compared. The likely cause is in `PRODUCT_RULES` in `scripts/pinterest_feed.py`: the bag rule matches the title keyword `Jutebeutel`, and the new title says `Stoffbeutel ... Tragetasche ... Tote Bag`, so the listing matches no rule and is silently skipped (`no rule`) from the Pinterest feed. Not confirmed from a build log. Tino should know the bag has dropped out of the Pinterest feed since the retitle. Changing code is out of scope.
 - **Eisvogel mug 4567201669** has a spec list without `Volumen` (the other 15 mugs list `ca. 330 ml (11 oz), Höhe 96 mm, Durchmesser 80 mm`). This is a gap, not a contradiction.
 - **Blaumeise 4493994073, Rotkehlchen 4493994115 and Zaunkönig 4493994437 `Spruch` mugs** (the three the 2026-11-25 list called fine) now use the same template as the other nine: verse quoted in the first line, no wording about it being printed. Nothing to fix, and the same optional sentence from section 2 would apply if Tino wants all twelve consistent.
